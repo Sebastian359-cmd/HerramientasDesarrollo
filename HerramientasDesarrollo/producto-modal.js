@@ -1,24 +1,24 @@
-
 const API_PUBLICA_PRODUCTOS =
   "https://sgt.azorweb.dev/api/public/web/productos";
 
 const API_PUBLICA_SERVICIOS =
   "https://sgt.azorweb.dev/api/public/web/servicios";
 
+const PRECIO_POR_DEFECTO = 1500;
+const STOCK_POR_DEFECTO = 999;
+
 let productoModalActual = null;
 let cantidadModal = 1;
+let tipoModalActual = "producto";
 let modalBootstrapInstance = null;
 
-// Guardamos las listas por separado para no consultar repetidamente.
 const cacheElementos = {
   producto: null,
   servicio: null
 };
 
-// Evita que una petición anterior sobrescriba una más reciente.
 let numeroSolicitud = 0;
 
-// Obtener un campo aunque tenga distintos nombres.
 function obtenerCampo(objeto, nombres) {
   if (!objeto) return null;
 
@@ -37,7 +37,6 @@ function obtenerCampo(objeto, nombres) {
   return null;
 }
 
-// Obtener el ID de cada elemento.
 function obtenerId(elemento) {
   return obtenerCampo(elemento, [
     "id",
@@ -47,8 +46,6 @@ function obtenerId(elemento) {
     "servicio_id"
   ]);
 }
-
-// Convertir la imagen en URL completa.
 function resolverImagenModal(producto) {
   const imagen = obtenerCampo(producto, [
     "url_img",
@@ -66,7 +63,6 @@ function resolverImagenModal(producto) {
     imagen;
 }
 
-// Obtener características.
 function generarCaracteristicas(elemento) {
   let valor = obtenerCampo(elemento, [
     "caracteristicas",
@@ -113,7 +109,6 @@ function generarCaracteristicas(elemento) {
   }).filter(Boolean);
 }
 
-// Obtener la lista de la API.
 function obtenerLista(datos, tipo) {
   if (Array.isArray(datos)) return datos;
 
@@ -126,7 +121,6 @@ function obtenerLista(datos, tipo) {
   return [];
 }
 
-// Consultar productos o servicios.
 async function cargarElementos(tipo) {
   if (cacheElementos[tipo]) {
     return cacheElementos[tipo];
@@ -158,8 +152,6 @@ async function cargarElementos(tipo) {
 }
 
 
-
-// Inicializar el modal.
 document.addEventListener("DOMContentLoaded", () => {
 
   const modalEl = document.getElementById(
@@ -173,7 +165,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   modalBootstrapInstance = new bootstrap.Modal(modalEl);
 
-  // Evitar la advertencia de foco al ocultar el modal.
   modalEl.addEventListener("hide.bs.modal", () => {
     if (modalEl.contains(document.activeElement)) {
       document.activeElement.blur();
@@ -216,53 +207,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!productoModalActual) return;
 
-      const precio = obtenerCampo(productoModalActual, [
-        "precio",
-        "precio_venta",
-        "precioVenta"
-      ]);
-
-      if (
-        precio === null ||
-        !Number.isFinite(Number(precio))
-      ) {
-        alert("Este elemento no tiene un precio disponible.");
+      if (!window.CarritoCFBD) {
+        console.error("Falta cargar carrito.js");
         return;
       }
 
-      const stock = obtenerCampo(productoModalActual, [
-        "stock",
-        "cantidad_stock",
-        "existencias"
-      ]);
+      const agregado = window.CarritoCFBD.agregar({
+        slug: String(productoModalActual.slug),
+        tipo: tipoModalActual,
+        nombre: obtenerCampo(productoModalActual, [
+          "nombre",
+          "nombre_servicio"
+        ]) || "Sin nombre",
+        precio: obtenerCampo(productoModalActual, [
+          "precio",
+          "precio_venta",
+          "precioVenta"
+        ]),
+        stock: productoModalActual.stockTotal,
+        imagen: resolverImagenModal(productoModalActual)
+      }, cantidadModal);
 
-      if (
-        stock !== null &&
-        (!Number.isFinite(Number(stock)) ||
-          Number(stock) < cantidadModal)
-      ) {
-        alert("No hay suficiente stock disponible.");
-        return;
-      }
-
-      const nombre = obtenerCampo(productoModalActual, [
-        "nombre",
-        "nombre_servicio"
-      ]) || "Sin nombre";
-
-      const subtotal = Number(precio) * cantidadModal;
-
-      alert(
-        `Seleccionaste:\n${cantidadModal} x ${nombre}\n` +
-        `Subtotal: S/ ${subtotal.toFixed(2)}`
-      );
-
-      modalBootstrapInstance.hide();
+      if (agregado) modalBootstrapInstance.hide();
     });
 
 });
-
-// Abrir detalle de un producto o servicio.
 
 async function abrirDetalleProducto(slugElemento, tipo = "producto") {
 
@@ -320,7 +289,30 @@ async function abrirDetalleProducto(slugElemento, tipo = "producto") {
       );
     }
 
-    productoModalActual = elementoEncontrado;
+    // Mismo precio y stock para el modal, el subtotal y el carrito.
+    productoModalActual = {
+      ...elementoEncontrado,
+      precio: obtenerCampo(elementoEncontrado, [
+        "precio",
+        "precio_venta",
+        "precioVenta"
+      ]) ?? PRECIO_POR_DEFECTO,
+      stockTotal: obtenerCampo(elementoEncontrado, [
+        "stock",
+        "cantidad_stock",
+        "existencias"
+      ]) ?? STOCK_POR_DEFECTO
+    };
+
+    // Descuenta lo comprado y lo que ya está en el carrito.
+    productoModalActual.stock = window.CarritoCFBD
+      ? window.CarritoCFBD.disponible(
+          tipo,
+          String(elementoEncontrado.slug),
+          productoModalActual.stockTotal
+        )
+      : Number(productoModalActual.stockTotal);
+    tipoModalActual = tipo;
 
     const nombre = obtenerCampo(elementoEncontrado, [
       "nombre",
@@ -340,17 +332,9 @@ async function abrirDetalleProducto(slugElemento, tipo = "producto") {
       "descripcion_larga"
     ]);
 
-    const precio = obtenerCampo(elementoEncontrado, [
-      "precio",
-      "precio_venta",
-      "precioVenta"
-    ]);
+    const precio = productoModalActual.precio;
 
-    const stock = obtenerCampo(elementoEncontrado, [
-      "stock",
-      "cantidad_stock",
-      "existencias"
-    ]);
+    const stock = productoModalActual.stock;
 
     document.getElementById("modal-producto-nombre").textContent = nombre;
 
@@ -363,12 +347,14 @@ async function abrirDetalleProducto(slugElemento, tipo = "producto") {
     document.getElementById("modal-precio").textContent =
       precio !== null && Number.isFinite(Number(precio))
         ? `S/ ${Number(precio).toFixed(2)}`
-        : "S/ 1500";
+        : "A cotizar";
 
     document.getElementById("modal-stock").textContent =
-      stock !== null
-        ? `Stock disponible: ${stock} unidades`
-        : "999 en stock";
+      stock === null
+        ? ""
+        : Number(stock) > 0
+          ? `Stock disponible: ${stock} unidades`
+          : "Agotado";
 
     // Características.
     const contenedorCaracteristicas = document.getElementById(
@@ -422,7 +408,6 @@ async function abrirDetalleProducto(slugElemento, tipo = "producto") {
 }
 
 
-// Actualizar cantidad y subtotal.
 function actualizarContadorModal() {
 
   const display = document.getElementById("modal-display-cantidad");
@@ -445,6 +430,14 @@ function actualizarContadorModal() {
   ]);
 
   display.textContent = cantidadModal;
+
+  // Sin elemento cargado o sin stock no se puede agregar.
+  const btnAgregar = document.getElementById("modal-btn-confirmar");
+  if (btnAgregar) {
+    btnAgregar.disabled =
+      !productoModalActual ||
+      (stock !== null && !(Number(stock) > 0));
+  }
 
   btnMenos.disabled = cantidadModal <= 1;
 
