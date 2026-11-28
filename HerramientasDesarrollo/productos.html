@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 
 <html lang="es">
   <head>
@@ -19,8 +19,9 @@
       crossorigin="anonymous"
     />
     <link rel="stylesheet" href="productos.css" />
-    <link rel="stylesheet" href="productos-modal.css" />
     <link rel="stylesheet" href="producto-modal.css" />
+    <link rel="stylesheet" href="carrito.css" />
+    <link rel="stylesheet" href="opiniones.css" />
   </head>
 
   <body>
@@ -178,6 +179,53 @@
         </aside>
 
         <main class="content" id="product-container"></main>
+      </div>
+    </section>
+
+    <!-- ===== OPINIONES: CLIENTES ===== -->
+    <section class="opiniones" aria-labelledby="opiniones-titulo">
+      <div class="opiniones-cabecera">
+        <span class="opiniones-etiqueta">Opiniones de ejemplo</span>
+        <h2 id="opiniones-titulo">Lo que opinan nuestros clientes</h2>
+        <p>Testimonios ficticios creados con fines académicos.</p>
+      </div>
+
+      <div class="opiniones-grid">
+        <article class="opinion-card">
+          <div class="opinion-estrellas" role="img" aria-label="5 de 5 estrellas">★★★★★</div>
+          <p class="opinion-texto">Compré Azor Analytics para apoyar el control de nuestras cámaras. Me gustó poder configurar reglas y organizar mejor la vigilancia. Al inicio nos habría ayudado una capacitación.</p>
+          <div class="opinion-autor">
+            <span class="opinion-avatar" aria-hidden="true">CM</span>
+            <div>
+              <h3>Carlos M.</h3>
+              <span>Cliente ficticio · Azor Analytics</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="opinion-card">
+          <div class="opinion-estrellas" role="img" aria-label="4 de 5 estrellas">★★★★☆</div>
+          <p class="opinion-texto">Adquirimos App Respondiente para nuestras unidades. Ver su ubicación en tiempo real nos ayuda a coordinar mejor. Sería bueno tener una guía más detallada.</p>
+          <div class="opinion-autor">
+            <span class="opinion-avatar" aria-hidden="true">LR</span>
+            <div>
+              <h3>Lucía R.</h3>
+              <span>Cliente ficticio · App Respondiente</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="opinion-card">
+          <div class="opinion-estrellas" role="img" aria-label="5 de 5 estrellas">★★★★★</div>
+          <p class="opinion-texto">Compramos el Panel Azor para ordenar la atención de incidencias. Poder asignarlas a las unidades hace que el seguimiento sea más claro.</p>
+          <div class="opinion-autor">
+            <span class="opinion-avatar" aria-hidden="true">JT</span>
+            <div>
+              <h3>Jorge T.</h3>
+              <span>Cliente ficticio · Panel Azor</span>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -423,13 +471,25 @@
   </div>
 </div>
 
+    <a href="carrito.html" class="cfbd-fab" aria-label="Ir al carrito">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+        <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>
+      </svg>
+      <span class="cfbd-contador" id="cfbd-contador">0</span>
+    </a>
+
+    <div class="cfbd-toast" id="cfbd-toast" role="status"></div>
+
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
       integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
       crossorigin="anonymous"
     ></script>
-    <script src="productos.js" defer></script>
+    <script src="carrito.js"></script>
     <script src="producto-modal.js"></script>
+    <script src="productos.js"></script>
   </body>
 </html>
 
