@@ -36,7 +36,6 @@ const dom = {
   reiniciar: document.getElementById("reset-btn"),
 };
 
-// Consultar API.
 async function pedirJSON(ruta) {
   const respuesta = await fetch(API_BASE + ruta);
 
@@ -47,7 +46,6 @@ async function pedirJSON(ruta) {
   return respuesta.json();
 }
 
-// Obtener productos y servicios.
 async function cargarItems() {
   const [productos, servicios] = await Promise.all([
     pedirJSON("/api/public/web/productos"),
@@ -70,7 +68,6 @@ async function cargarItems() {
   ];
 }
 
-// Buscar por texto.
 function coincideConBusqueda(item, texto) {
   if (!texto) return true;
 
@@ -83,12 +80,10 @@ function coincideConBusqueda(item, texto) {
   );
 }
 
-// Filtrar por categoría.
 function coincideConCategoria(item) {
   return estado.categoria === "all" || item.tipo === estado.categoria;
 }
 
-// Ordenamientos.
 const ORDENAMIENTOS = {
   az: (a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es"),
 
@@ -97,7 +92,6 @@ const ORDENAMIENTOS = {
   default: (a, b) => Number(!!b.destacado) - Number(!!a.destacado),
 };
 
-// Obtener elementos visibles.
 function obtenerItemsVisibles() {
   const texto = dom.busqueda.value.trim().toLowerCase();
 
@@ -108,14 +102,12 @@ function obtenerItemsVisibles() {
     .sort(ORDENAMIENTOS[dom.orden.value] || ORDENAMIENTOS.default);
 }
 
-// Escapar HTML.
 function escaparHTML(texto) {
   const div = document.createElement("div");
   div.textContent = texto ?? "";
   return div.innerHTML;
 }
 
-// Resolver imagen.
 function resolverImagen(item) {
   if (!item.url_img) return IMAGEN_VACIA;
 
@@ -125,8 +117,6 @@ function resolverImagen(item) {
 
   return API_BASE + (item.url_img.startsWith("/") ? "" : "/") + item.url_img;
 }
-
-// Crear tarjeta.
 
 function crearTarjeta(item) {
   const tipo = TIPOS[item.tipo];
@@ -198,13 +188,9 @@ function crearTarjeta(item) {
   `;
 }
 
-
-// Mostrar mensajes.
 function mostrarMensaje(texto) {
   dom.contenedor.innerHTML = `<p class="prod-mensaje">${escaparHTML(texto)}</p>`;
 }
-
-// Mostrar tarjetas.
 
 function mostrarItems() {
   const visibles = obtenerItemsVisibles();
@@ -226,7 +212,6 @@ function mostrarItems() {
     </div>
   `;
 
-  // Evento para abrir el detalle.
   dom.contenedor.querySelectorAll(".prod-btn").forEach(boton => {
     boton.addEventListener("click", () => {
       abrirDetalleProducto(
@@ -236,7 +221,6 @@ function mostrarItems() {
     });
   });
 
-  // Controlar errores de imágenes.
   dom.contenedor.querySelectorAll(".prod-img img").forEach(img => {
     img.addEventListener("error", () => {
       img.src = IMAGEN_VACIA;
@@ -244,8 +228,6 @@ function mostrarItems() {
   });
 }
 
-
-// Mostrar categorías.
 function mostrarCategorias() {
   const botones = [
     {
@@ -289,7 +271,6 @@ function mostrarCategorias() {
     .join("");
 }
 
-// Actualizar pantalla.
 function actualizarPantalla() {
   dom.limpiarBusqueda.classList.toggle(
     "visible",
@@ -300,7 +281,6 @@ function actualizarPantalla() {
   mostrarItems();
 }
 
-// Eventos.
 dom.busqueda.addEventListener("input", actualizarPantalla);
 
 dom.orden.addEventListener("change", actualizarPantalla);
@@ -328,7 +308,6 @@ dom.reiniciar.addEventListener("click", () => {
   actualizarPantalla();
 });
 
-// Iniciar página.
 async function iniciar() {
   mostrarMensaje("Cargando productos y servicios...");
 
