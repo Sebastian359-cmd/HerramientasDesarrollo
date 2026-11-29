@@ -1,0 +1,14 @@
+.opiniones { padding: 56px 24px; background: #0a0f1e; border-top: 1px solid #1e2a42; font-family: "Inter", sans-serif; }
+.opiniones-cabecera { text-align: center; margin-bottom: 32px; }
+.opiniones-etiqueta { display: inline-block; padding: 5px 14px; border-radius: 50px; background: #2563eb20; color: #60a5fa; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.opiniones-cabecera h2 { margin: 14px 0 8px; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700; color: #fff; }
+.opiniones-cabecera p { margin: 0; color: #94a3b8; font-size: .92rem; }
+.opiniones-grid { max-width: 1220px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.opinion-card { display: flex; flex-direction: column; gap: 16px; padding: 24px; background: #111827; border: 1px solid #1e2a42; border-radius: 12px; transition: transform .3s, border-color .3s, box-shadow .3s; }
+.opinion-card:hover { transform: translateY(-5px); border-color: #2563eb; box-shadow: 0 14px 32px #2563eb30; }
+.opinion-estrellas { color: #fbbf24; letter-spacing: 3px; }
+.opinion-texto { flex: 1; margin: 0; color: #c0cada; font-size: .9rem; line-height: 1.7; }
+.opinion-autor { display: flex; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid #1e2a42; }
+.opinion-avatar { width: 42px; height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #2563eb; color: #fff; font-size: .82rem; font-weight: 700; }
+.opinion-autor h3 { margin: 0 0 3px; font-size: .9rem; font-weight: 600; color: #fff; }
+.opinion-autor div span { color: #7a8aaa; font-size: .76rem; }

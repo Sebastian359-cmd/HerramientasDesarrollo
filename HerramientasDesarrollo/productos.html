@@ -19,8 +19,8 @@
       crossorigin="anonymous"
     />
     <link rel="stylesheet" href="productos.css" />
-    <link rel="stylesheet" href="productos-modal.css" />
     <link rel="stylesheet" href="producto-modal.css" />
+    <link rel="stylesheet" href="carrito.css" />
   </head>
 
   <body>
@@ -35,8 +35,8 @@
         <a href="index.html">Inicio</a>
         <a href="productos.html">Productos (AZOR)</a>
         <a href="nosotros.html">Nosotros</a>
-        <a href="#clientes">Clientes</a>
-        <a href="#contacto">Contacto</a>
+        <a href="index.html#clientes">Clientes</a>
+        <a href="contactos.html">Contacto</a>
       </div>
 
       <div class="botones-nav">
@@ -315,111 +315,133 @@
       </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-        crossorigin="anonymous"></script>
-    <script src="productos.js"></script>
-</body>
-    <div
-      class="modal fade"
-      id="modalProductoEspecifico"
-      tabindex="-1"
-      aria-labelledby="modalProductoTitulo"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content borde-suave">
-          <div class="modal-header border-0 pb-0">
-            <span id="modal-categoria" class="badge-cat-modal">Categoría</span>
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="Cerrar"
-            ></button>
-          </div>
 
-          <div class="modal-body pt-2 pb-4 px-4">
-            <div id="modal-cargando" class="text-center py-5">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Cargando...</span>
-              </div>
-              <p class="mt-2 text-muted">Consultando detalles...</p>
+<div
+  class="modal fade"
+  id="modalProductoEspecifico"
+  tabindex="-1"
+  aria-labelledby="modal-producto-nombre"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content borde-suave">
+
+      <div class="modal-header border-0 pb-0">
+        <span id="modal-categoria" class="badge-cat-modal">
+          Categoría
+        </span>
+
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Cerrar"
+        ></button>
+      </div>
+
+      <div class="modal-body pt-2 pb-4 px-4">
+
+        <div id="modal-cargando" class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <p class="mt-2 text-muted">Consultando detalles...</p>
+        </div>
+
+        <div
+          id="modal-error"
+          class="alert alert-danger"
+          style="display:none"
+        ></div>
+
+        <div
+          id="modal-detalle-contenido"
+          class="modal-grid-detalle"
+          style="display:none"
+        >
+
+          <div class="modal-columna-izquierda">
+            <div class="modal-img-wrapper">
+              <img id="modal-img" src="" alt="Producto">
             </div>
 
-            <div
-              id="modal-error"
-              class="alert alert-danger"
-              style="display: none"
-            ></div>
+            <div id="modal-caracteristicas" class="prod-chips"></div>
+          </div>
 
-            <div
-              id="modal-detalle-contenido"
-              class="modal-grid-detalle"
-              style="display: none"
-            >
-              <div class="modal-columna-izquierda">
-                <div class="modal-img-wrapper">
-                  <img id="modal-img" src="" alt="Producto" />
-                </div>
+          <div class="modal-info-wrapper">
 
-                <div id="modal-caracteristicas" class="prod-chips"></div>
-              </div>
+            <h2 id="modal-producto-nombre" class="modal-titulo"></h2>
 
-              <div class="modal-info-wrapper">
-                <h2 id="modal-producto-nombre" class="modal-titulo"></h2>
-                <div id="modal-precio" class="modal-precio"></div>
-                <p id="modal-stock" class="modal-stock-txt"></p>
-                <p id="modal-descripcion" class="modal-descripcion-txt"></p>
+            <div id="modal-precio" class="modal-precio"></div>
 
-                <hr class="my-3" />
+            <p id="modal-stock" class="modal-stock-txt"></p>
 
-                <div class="modal-compra-bloque">
-                  <label class="fw-semibold mb-2">Cantidad para compra:</label>
+            <p id="modal-descripcion" class="modal-descripcion-txt"></p>
 
-                  <div class="grupo-contador-modal">
-                    <button
-                      type="button"
-                      id="modal-btn-menos"
-                      class="btn-step-modal"
-                    >
-                      -
-                    </button>
-                    <span id="modal-display-cantidad" class="step-num">1</span>
-                    <button
-                      type="button"
-                      id="modal-btn-mas"
-                      class="btn-step-modal"
-                    >
-                      +
-                    </button>
-                  </div>
+            <hr class="my-3">
 
-                  <span id="modal-subtotal" class="modal-subtotal-txt">
-                    Subtotal: S/. 0.00
-                  </span>
-                </div>
+            <div class="modal-compra-bloque">
+
+              <label class="fw-semibold mb-2">
+                Cantidad para compra:
+              </label>
+
+              <div class="grupo-contador-modal">
+                <button
+                  type="button"
+                  id="modal-btn-menos"
+                  class="btn-step-modal"
+                >-</button>
+
+                <span id="modal-display-cantidad" class="step-num">1</span>
 
                 <button
                   type="button"
-                  id="modal-btn-confirmar"
-                  class="btn-modal-comprar mt-3"
-                >
-                  Añadir a la orden
-                </button>
+                  id="modal-btn-mas"
+                  class="btn-step-modal"
+                >+</button>
               </div>
+
+              <span id="modal-subtotal" class="modal-subtotal-txt">
+                Subtotal no disponible
+              </span>
+
             </div>
+
+            <button
+              type="button"
+              id="modal-btn-confirmar"
+              class="btn-modal-comprar mt-3"
+            >
+              Añadir a la orden
+            </button>
+
           </div>
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+    <a href="carrito.html" class="cfbd-fab" aria-label="Ir al carrito">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+        <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>
+      </svg>
+      <span class="cfbd-contador" id="cfbd-contador">0</span>
+    </a>
+
+    <div class="cfbd-toast" id="cfbd-toast" role="status"></div>
 
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
       integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
       crossorigin="anonymous"
     ></script>
-    <script src="productos.js" defer></script>
+    <script src="carrito.js"></script>
     <script src="producto-modal.js"></script>
+    <script src="productos.js"></script>
   </body>
 </html>
+
