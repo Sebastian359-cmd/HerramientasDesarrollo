@@ -1,4 +1,5 @@
-const API_BASE = "https://sgt.azorweb.dev";
+// URL del SGT: única definición en sesion.js.
+const API_BASE = window.SesionCFBD.api;
 
 const TIPOS = {
   producto: {

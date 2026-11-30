@@ -102,7 +102,7 @@
               <p>Ingresa a tu cuenta para continuar.</p>
             </div>
 
-            <form>
+            <form id="formularioLogin" novalidate>
               <div class="campo">
                 <label for="correoLogin"> Correo electrónico </label>
 
@@ -141,7 +141,9 @@
                 </div>
               </div>
 
-              <button type="submit" class="btn-principal">
+              <p class="form-mensaje" id="mensajeLogin" role="alert" hidden></p>
+
+              <button type="submit" class="btn-principal" id="btnLogin">
                 Ingresar
                 <i class="fa-solid fa-arrow-right"></i>
               </button>
@@ -167,7 +169,7 @@
               <p>Regístrate para acceder a CFBD.</p>
             </div>
 
-            <form>
+            <form id="formularioRegistro" novalidate>
               <div class="fila">
                 <div class="campo">
                   <label for="nombre"> Nombre </label>
@@ -224,7 +226,9 @@
                   <input
                     type="password"
                     id="passwordRegistro"
-                    placeholder="Crea una contraseña"
+                    placeholder="Mínimo 8 caracteres"
+                    minlength="8"
+                    maxlength="72"
                     required
                   />
 
@@ -238,7 +242,9 @@
                 </div>
               </div>
 
-              <button type="submit" class="btn-principal">
+              <p class="form-mensaje" id="mensajeRegistro" role="alert" hidden></p>
+
+              <button type="submit" class="btn-principal" id="btnRegistro">
                 Crear cuenta
                 <i class="fa-solid fa-arrow-right"></i>
               </button>
@@ -255,12 +261,13 @@
             </p>
           </div>
         </div>
-        <a href="https://sgt.azorweb.dev/web/login" class="btn-admin">
+        <a href="https://sgt-dev.azorweb.dev/web/login" class="btn-admin">
           Iniciar como administrador
         </a>
       </section>
     </main>
 
+    <script src="sesion.js"></script>
     <script src="login.js"></script>
   </body>
 </html>

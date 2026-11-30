@@ -26,10 +26,9 @@
   if (!Array.isArray(items)) items = [];
   let codigoCupon = leer(CLAVE_CUPON, "");
 
-  const CLAVE_VENDIDOS = "cfbd_vendidos";
-  let vendidos = leer(CLAVE_VENDIDOS, {});
-  const stockRestante = (clave, total) =>
-    Math.max(total - (vendidos[clave] || 0), 0);
+  // El stock real lo lleva el SGT (web_producto.stock): se descuenta al
+  // registrar la compra en POST /api/ventas. Aquí ya no se cuenta lo vendido.
+  try { localStorage.removeItem("cfbd_vendidos"); } catch { /* sin storage */ }
 
   const soles = n => `S/ ${n.toFixed(2)}`;
   const redondear = n => Math.round(n * 100) / 100;
@@ -169,7 +168,7 @@
   function agregar(datos, cantidad = 1) {
     const clave = `${datos.tipo}:${datos.slug}`;
     const stockTotal = numeroONull(datos.stock);
-    const stock = stockTotal === null ? null : stockRestante(clave, stockTotal);
+    const stock = stockTotal;
     const existente = items.find(i => i.clave === clave);
     const actual = existente ? existente.cantidad : 0;
     const disponible = Math.max((stock ?? MAX_SIN_STOCK) - actual, 0);
@@ -218,49 +217,75 @@
   function disponible(tipo, slug, total) {
     const clave = `${tipo}:${slug}`;
     const enCarrito = items.find(i => i.clave === clave)?.cantidad || 0;
-    return Math.max(stockRestante(clave, Number(total) || 0) - enCarrito, 0);
+    return Math.max((Number(total) || 0) - enCarrito, 0);
   }
 
-  function finalizarCompra() {
-    if (!items.length) return;
+  let comprando = false;
 
+  // Confirmar compra: exige sesión (token del login del sitio) y registra la
+  // compra en el SGT. El precio y el stock los valida el backend, no el navegador.
+  async function finalizarCompra() {
+    if (!items.length || comprando) return;
 
-    let ajustado = false;
-    items.forEach(i => {
-      if (i.stockTotal === undefined || i.stockTotal === null) return;
-      i.stock = stockRestante(i.clave, i.stockTotal);
-      if (i.cantidad > i.stock) {
-        i.cantidad = i.stock;
-        ajustado = true;
-      }
-    });
-    if (ajustado) {
-      items = items.filter(i => i.cantidad > 0);
-      actualizar();
-      avisar("El stock cambió. Revisa tu carrito antes de comprar.");
+    const sesion = window.SesionCFBD?.obtener();
+    if (!sesion) {
+      // El carrito queda en localStorage: al volver del login sigue igual.
+      avisar("Inicia sesión para confirmar tu compra.");
+      setTimeout(() => { window.location.href = "login.html?volver=carrito.html"; }, 900);
       return;
     }
 
-    const resumen = obtenerResumen();
+    comprando = true;
+    const boton = $("cfbd-finalizar");
+    boton.disabled = true;
+    boton.textContent = "Registrando compra…";
 
-    items.forEach(i => {
-      vendidos[i.clave] = (vendidos[i.clave] || 0) + i.cantidad;
-    });
     try {
-      localStorage.setItem(CLAVE_VENDIDOS, JSON.stringify(vendidos));
+      const respuesta = await fetch(window.SesionCFBD.api + "/api/ventas", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sesion.token}`
+        },
+        body: JSON.stringify({
+          items: items.map(i => ({ tipo: i.tipo, slug: i.slug, cantidad: i.cantidad }))
+        })
+      });
+
+      if (respuesta.status === 401) {
+        // Token vencido o inválido: se pide volver a iniciar sesión.
+        window.SesionCFBD.cerrar();
+        avisar("Tu sesión expiró. Inicia sesión de nuevo.");
+        setTimeout(() => { window.location.href = "login.html?volver=carrito.html"; }, 900);
+        return;
+      }
+      if (respuesta.status === 403) {
+        avisar("Tu cuenta no tiene permiso para comprar. Cierra sesión y vuelve a ingresar.");
+        return;
+      }
+      if (!respuesta.ok) {
+        // 409 = stock insuficiente; 404 = el ítem ya no está publicado.
+        avisar(await window.SesionCFBD.mensajeError(respuesta, "No se pudo registrar la compra."));
+        return;
+      }
+
+      const compra = await respuesta.json();
+      vaciar();
+
+      $("cfbd-exito-detalle").textContent =
+        `Unidades: ${compra.unidades} · Total: ${soles(Number(compra.total))}`;
+      $("cfbd-exito").hidden = false;
+      $("cfbd-exito-ok").focus();
+
+      document.dispatchEvent(new CustomEvent("carrito:finalizar", { detail: compra }));
     } catch (e) {
-      console.warn("No se pudo guardar el stock.", e);
+      console.error("Error al registrar la compra:", e);
+      avisar("No se pudo conectar con el servidor. Inténtalo de nuevo.");
+    } finally {
+      comprando = false;
+      boton.textContent = "Finalizar compra";
+      boton.disabled = items.length === 0;
     }
-
-    vaciar();
-
-    const unidades = resumen.items.reduce((s, i) => s + i.cantidad, 0);
-    $("cfbd-exito-detalle").textContent =
-      `Unidades: ${unidades} · Total: ${soles(resumen.total)}`;
-    $("cfbd-exito").hidden = false;
-    $("cfbd-exito-ok").focus();
-
-    document.dispatchEvent(new CustomEvent("carrito:finalizar", { detail: resumen }));
   }
 
   function vaciar() {
@@ -316,8 +341,7 @@
   }
 
   window.addEventListener("storage", e => {
-    if (![CLAVE, CLAVE_CUPON, CLAVE_VENDIDOS].includes(e.key)) return;
-    vendidos = leer(CLAVE_VENDIDOS, {});
+    if (![CLAVE, CLAVE_CUPON].includes(e.key)) return;
     items = leer(CLAVE, []);
     codigoCupon = leer(CLAVE_CUPON, "");
     pintar();
@@ -327,7 +351,6 @@
     if (!e.persisted) return;
     items = leer(CLAVE, []);
     codigoCupon = leer(CLAVE_CUPON, "");
-    vendidos = leer(CLAVE_VENDIDOS, {});
     pintar();
   });
 

@@ -1,11 +1,10 @@
+// Precio y stock salen de la API pública del SGT (URL definida en sesion.js).
+// Sin precio → "A cotizar"; sin stock (servicios) → sin límite de unidades.
 const API_PUBLICA_PRODUCTOS =
-  "https://sgt.azorweb.dev/api/public/web/productos";
+  window.SesionCFBD.api + "/api/public/web/productos";
 
 const API_PUBLICA_SERVICIOS =
-  "https://sgt.azorweb.dev/api/public/web/servicios";
-
-const PRECIO_POR_DEFECTO = 1500;
-const STOCK_POR_DEFECTO = 999;
+  window.SesionCFBD.api + "/api/public/web/servicios";
 
 let productoModalActual = null;
 let cantidadModal = 1;
@@ -58,7 +57,7 @@ function resolverImagenModal(producto) {
     return imagen;
   }
 
-  return "https://sgt.azorweb.dev" +
+  return window.SesionCFBD.api +
     (imagen.startsWith("/") ? "" : "/") +
     imagen;
 }
@@ -296,22 +295,24 @@ async function abrirDetalleProducto(slugElemento, tipo = "producto") {
         "precio",
         "precio_venta",
         "precioVenta"
-      ]) ?? PRECIO_POR_DEFECTO,
+      ]),
       stockTotal: obtenerCampo(elementoEncontrado, [
         "stock",
         "cantidad_stock",
         "existencias"
-      ]) ?? STOCK_POR_DEFECTO
+      ])
     };
 
-    // Descuenta lo comprado y lo que ya está en el carrito.
-    productoModalActual.stock = window.CarritoCFBD
-      ? window.CarritoCFBD.disponible(
-          tipo,
-          String(elementoEncontrado.slug),
-          productoModalActual.stockTotal
-        )
-      : Number(productoModalActual.stockTotal);
+    // Stock del servidor menos lo que ya está en el carrito (null = sin límite).
+    productoModalActual.stock = productoModalActual.stockTotal === null
+      ? null
+      : window.CarritoCFBD
+        ? window.CarritoCFBD.disponible(
+            tipo,
+            String(elementoEncontrado.slug),
+            productoModalActual.stockTotal
+          )
+        : Number(productoModalActual.stockTotal);
     tipoModalActual = tipo;
 
     const nombre = obtenerCampo(elementoEncontrado, [

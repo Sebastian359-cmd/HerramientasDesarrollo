@@ -516,3 +516,26 @@ body {
   color: #ffffff;
   transform: translateY(-3px);
 }
+/* Mensajes del login y del registro (login.js) */
+.form-mensaje {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.form-mensaje.ok {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.btn-principal:disabled {
+  opacity: 0.7;
+  cursor: wait;
+  transform: none;
+}
