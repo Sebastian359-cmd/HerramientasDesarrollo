@@ -1,4 +1,3 @@
-/* ESTILOS GENERALES */
 * {
   margin: 0;
   padding: 0;
@@ -504,11 +503,6 @@ img {
 .estado.completado {
   color: #86efac;
   background: #22c55e20;
-}
-
-.estado.pendiente {
-  color: #fcd34d;
-  background: #f59e0b20;
 }
 
 .scrum-controles {

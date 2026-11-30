@@ -26,8 +26,6 @@
   if (!Array.isArray(items)) items = [];
   let codigoCupon = leer(CLAVE_CUPON, "");
 
-  // El stock real lo lleva el SGT (web_producto.stock): se descuenta al
-  // registrar la compra en POST /api/ventas. Aquí ya no se cuenta lo vendido.
   try { localStorage.removeItem("cfbd_vendidos"); } catch { /* sin storage */ }
 
   const soles = n => `S/ ${n.toFixed(2)}`;
@@ -106,25 +104,21 @@
     return fila;
   }
 
+  const CUPONES = {
+    "JOJOJO10":  { porcentaje: 0.10, etiqueta: "10%" },
+    "NAVIDAD15": { porcentaje: 0.15, etiqueta: "15%" },
+    "RENITO5":   { porcentaje: 0.05, etiqueta: "5%"  }
+  };
+
   async function evaluarCupon(subtotal) {
     if (!codigoCupon || subtotal <= 0) return { ok: false, descuento: 0, mensaje: "" };
-
-    if (typeof api.validarCupon !== "function") {
-      return { ok: false, descuento: 0, mensaje: "Los cupones estarán disponibles pronto." };
-    }
-
-    try {
-      const r = await api.validarCupon(codigoCupon, subtotal, obtenerItems());
-      const monto = Number(r?.descuento) || 0;
-      return {
-        ok: Boolean(r?.ok),
-        descuento: r?.ok ? redondear(Math.min(Math.max(monto, 0), subtotal)) : 0,
-        mensaje: r?.mensaje || (r?.ok ? "Cupón aplicado." : "Cupón no válido.")
-      };
-    } catch (e) {
-      console.error(e);
-      return { ok: false, descuento: 0, mensaje: "No se pudo validar el cupón." };
-    }
+    const r = await api.validarCupon(codigoCupon, subtotal, obtenerItems());
+    const monto = Number(r?.descuento) || 0;
+    return {
+      ok: Boolean(r?.ok),
+      descuento: r?.ok ? redondear(Math.min(Math.max(monto, 0), subtotal)) : 0,
+      mensaje: r?.mensaje || (r?.ok ? "Cupón aplicado." : "Cupón no válido.")
+    };
   }
 
   async function pintar() {
@@ -149,7 +143,7 @@
     resumenCupon = cupon;
 
     $("cfbd-subtotal").textContent = soles(subtotal);
-    $("cfbd-fila-desc").hidden = cupon.descuento <= 0;
+    $("cfbd-fila-desc").hidden = false;
     $("cfbd-desc").textContent = `− ${soles(cupon.descuento)}`;
     $("cfbd-total").textContent = soles(subtotal - cupon.descuento);
     $("cfbd-nota").hidden = !items.some(i => i.precio === null);
@@ -222,23 +216,44 @@
 
   let comprando = false;
 
-  // Confirmar compra: exige sesión (token del login del sitio) y registra la
-  // compra en el SGT. El precio y el stock los valida el backend, no el navegador.
+  function mostrarModalCupon() {
+    return new Promise(resolve => {
+      const modal = $("cfbd-modal-cupon");
+      modal.hidden = false;
+
+      $("cfbd-modal-si").onclick = () => {
+        modal.hidden = true;
+        $("cfbd-input-cupon").focus();
+        resolve(false); // no continuar compra, ir al cupon
+      };
+
+      $("cfbd-modal-no").onclick = () => {
+        modal.hidden = true;
+        resolve(true); // continuar compra
+      };
+    });
+  }
+
   async function finalizarCompra() {
     if (!items.length || comprando) return;
 
+    // si no hay cupon aplicado, preguntar primero
+    if (!resumenCupon.ok) {
+      const continuar = await mostrarModalCupon();
+      if (!continuar) return;
+    }
+
     const sesion = window.SesionCFBD?.obtener();
     if (!sesion) {
-      // El carrito queda en localStorage: al volver del login sigue igual.
       avisar("Inicia sesión para confirmar tu compra.");
       setTimeout(() => { window.location.href = "login.html?volver=carrito.html"; }, 900);
       return;
     }
 
     comprando = true;
-    const boton = $("cfbd-finalizar");
-    boton.disabled = true;
-    boton.textContent = "Registrando compra…";
+    const btn = $("cfbd-finalizar");
+    btn.disabled = true;
+    btn.textContent = "Registrando compra…";
 
     try {
       const respuesta = await fetch(window.SesionCFBD.api + "/api/ventas", {
@@ -253,7 +268,6 @@
       });
 
       if (respuesta.status === 401) {
-        // Token vencido o inválido: se pide volver a iniciar sesión.
         window.SesionCFBD.cerrar();
         avisar("Tu sesión expiró. Inicia sesión de nuevo.");
         setTimeout(() => { window.location.href = "login.html?volver=carrito.html"; }, 900);
@@ -264,7 +278,6 @@
         return;
       }
       if (!respuesta.ok) {
-        // 409 = stock insuficiente; 404 = el ítem ya no está publicado.
         avisar(await window.SesionCFBD.mensajeError(respuesta, "No se pudo registrar la compra."));
         return;
       }
@@ -283,8 +296,8 @@
       avisar("No se pudo conectar con el servidor. Inténtalo de nuevo.");
     } finally {
       comprando = false;
-      boton.textContent = "Finalizar compra";
-      boton.disabled = items.length === 0;
+      btn.textContent = "Finalizar compra";
+      btn.disabled = items.length === 0;
     }
   }
 
@@ -300,7 +313,16 @@
     obtenerResumen,
     disponible,
     actualizar: pintar,
-    validarCupon: null 
+    validarCupon: async function(codigo, subtotal) {
+      const cupon = CUPONES[codigo.toUpperCase()];
+      if (!cupon) return { ok: false, descuento: 0, mensaje: "Cupón no válido." };
+      const descuento = redondear(subtotal * cupon.porcentaje);
+      return {
+        ok: true,
+        descuento,
+        mensaje: `Cupón aplicado: ${cupon.etiqueta} de descuento.`
+      };
+    }
   };
   window.CarritoCFBD = api;
 

@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CFBD | Carrito</title>
     <link rel="icon" href="img/productos.png" type="image/png" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="productos.css" />
     <link rel="stylesheet" href="carrito.css" />
   </head>
@@ -20,15 +17,12 @@
           <img src="img/LOGO CFBD.png" alt="Logo CFBD" />
         </div>
       </div>
-
       <div class="enlaces-nav">
         <a href="index.html">Inicio</a>
         <a href="productos.html">Productos (AZOR)</a>
         <a href="nosotros.html">Nosotros</a>
-        <a href="index.html#clientes">Clientes</a>
         <a href="contactos.html">Contacto</a>
       </div>
-
       <div class="botones-nav">
         <a href="login.html" class="btn-ingresar">Iniciar sesión</a>
         <a href="login.html?registro=true" class="btn-registro">Registrarse</a>
@@ -45,36 +39,50 @@
         <div class="cfbd-lista" id="cfbd-lista"></div>
 
         <aside class="cfbd-pie" id="cfbd-pie">
-        <form class="cfbd-cupon" id="cfbd-form-cupon">
-          <label for="cfbd-input-cupon">¿Tienes un cupón?</label>
-          <div class="cfbd-cupon-fila">
-            <input id="cfbd-input-cupon" type="text" maxlength="30"
-                   placeholder="Ingresa tu código" autocomplete="off">
-            <button type="submit">Aplicar</button>
-          </div>
-          <div class="cfbd-cupon-estado">
-            <small id="cfbd-cupon-msg" aria-live="polite"></small>
-            <button type="button" id="cfbd-quitar-cupon" hidden>Quitar cupón</button>
-          </div>
-        </form>
+          <form class="cfbd-cupon" id="cfbd-form-cupon">
+            <label for="cfbd-input-cupon">¿Tienes un cupón?</label>
+            <div class="cfbd-cupon-fila">
+              <input id="cfbd-input-cupon" type="text" maxlength="30"
+                     placeholder="Ingresa tu código" autocomplete="off">
+              <button type="submit">Aplicar</button>
+            </div>
+            <div class="cfbd-cupon-estado">
+              <small id="cfbd-cupon-msg" aria-live="polite"></small>
+              <button type="button" id="cfbd-quitar-cupon" hidden>Quitar cupón</button>
+            </div>
+          </form>
 
-        <div class="cfbd-linea"><span>Subtotal</span><span id="cfbd-subtotal"></span></div>
-        <div class="cfbd-linea cfbd-descuento" id="cfbd-fila-desc" hidden>
-          <span>Descuento</span><span id="cfbd-desc"></span>
-        </div>
-        <div class="cfbd-linea cfbd-total"><span>Total</span><span id="cfbd-total"></span></div>
-        <p class="cfbd-nota" id="cfbd-nota" hidden>
-          Los ítems "A cotizar" no están incluidos en el total.
-        </p>
+          <div class="cfbd-linea"><span>Subtotal</span><span id="cfbd-subtotal"></span></div>
+          <div class="cfbd-linea cfbd-descuento" id="cfbd-fila-desc">
+            <span>Descuento</span><span id="cfbd-desc">− S/ 0.00</span>
+          </div>
+          <div class="cfbd-linea cfbd-total"><span>Total</span><span id="cfbd-total"></span></div>
+          <p class="cfbd-nota" id="cfbd-nota" hidden>
+            Los ítems "A cotizar" no están incluidos en el total.
+          </p>
 
-        <button type="button" class="cfbd-finalizar" id="cfbd-finalizar">Finalizar compra</button>
-        <button type="button" class="cfbd-vaciar" id="cfbd-vaciar">Vaciar carrito</button>
-      </aside>
+          <button type="button" class="cfbd-finalizar" id="cfbd-finalizar">Finalizar compra</button>
+          <button type="button" class="cfbd-vaciar" id="cfbd-vaciar">Vaciar carrito</button>
+        </aside>
       </div>
     </main>
 
     <div class="cfbd-toast" id="cfbd-toast" role="status"></div>
 
+    <!-- modal cupon -->
+    <div class="cfbd-modal-cupon" id="cfbd-modal-cupon" role="dialog" aria-modal="true" aria-labelledby="cfbd-modal-titulo" hidden>
+      <div class="cfbd-modal-caja">
+        <span class="cfbd-modal-icono" aria-hidden="true">🏷️</span>
+        <h2 id="cfbd-modal-titulo">¿Tienes un código de descuento?</h2>
+        <p>Puedes aplicar un cupón antes de finalizar tu compra.</p>
+        <div class="cfbd-modal-botones">
+          <button type="button" id="cfbd-modal-si">Sí, tengo un cupón</button>
+          <button type="button" id="cfbd-modal-no">No, continuar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- modal exito -->
     <div class="cfbd-exito" id="cfbd-exito" role="dialog" aria-modal="true"
          aria-labelledby="cfbd-exito-titulo" hidden>
       <div class="cfbd-exito-caja">
