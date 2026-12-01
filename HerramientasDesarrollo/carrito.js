@@ -224,20 +224,99 @@
       $("cfbd-modal-si").onclick = () => {
         modal.hidden = true;
         $("cfbd-input-cupon").focus();
-        resolve(false); // no continuar compra, ir al cupon
+        resolve(false);
       };
 
       $("cfbd-modal-no").onclick = () => {
         modal.hidden = true;
-        resolve(true); // continuar compra
+        resolve(true);
       };
     });
+  }
+
+  function imprimirComprobante(r) {
+    const filas = r.items.map(i => `
+      <tr>
+        <td>${i.nombre}</td>
+        <td style="text-align:center">${i.cantidad}</td>
+        <td style="text-align:right">${i.precio === null ? "A cotizar" : soles(i.precio)}</td>
+        <td style="text-align:right">${i.precio === null ? "—" : soles(i.precio * i.cantidad)}</td>
+      </tr>`).join("");
+
+    const descuentoFila = r.descuento > 0 ? `
+      <tr>
+        <td colspan="3" style="text-align:right;color:#16a34a">Descuento (${r.cupon})</td>
+        <td style="text-align:right;color:#16a34a">− ${soles(r.descuento)}</td>
+      </tr>` : "";
+
+    const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <title>Comprobante CFBD</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; padding: 40px; color: #111; font-size: 14px; }
+    .logo { font-size: 22px; font-weight: 800; color: #2563eb; letter-spacing: -0.5px; }
+    .subtitulo { font-size: 12px; color: #666; margin-top: 2px; }
+    .encabezado { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 2px solid #2563eb; }
+    .num-fecha { text-align: right; font-size: 12px; color: #555; }
+    .num-fecha strong { display: block; font-size: 16px; color: #111; margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    th { background: #2563eb; color: white; padding: 8px 10px; text-align: left; font-size: 12px; }
+    th:last-child, th:nth-child(3) { text-align: right; }
+    th:nth-child(2) { text-align: center; }
+    td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; font-size: 13px; }
+    .totales { width: 260px; margin-left: auto; }
+    .totales tr td { border: none; padding: 4px 10px; }
+    .totales .fila-total td { font-weight: 800; font-size: 15px; border-top: 2px solid #111; padding-top: 8px; }
+    .pie { margin-top: 36px; text-align: center; color: #888; font-size: 11px; border-top: 1px solid #e5e7eb; padding-top: 14px; }
+    @media print { body { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="encabezado">
+    <div>
+      <img src="img/LOGO CFBD.png" alt="CFBD" style="height:60px;object-fit:contain;margin-bottom:4px;" />
+      <div class="subtitulo">Comprobante de Compra</div>
+    </div>
+    <div class="num-fecha">
+      <strong>#${String(r.numero).padStart(5, "0")}</strong>
+      ${r.fecha}
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Producto / Servicio</th>
+        <th style="text-align:center">Cant.</th>
+        <th style="text-align:right">P. Unit.</th>
+        <th style="text-align:right">Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>${filas}</tbody>
+  </table>
+
+  <table class="totales">
+    <tr><td>Subtotal</td><td style="text-align:right">${soles(r.subtotal)}</td></tr>
+    ${descuentoFila}
+    <tr class="fila-total"><td>TOTAL</td><td style="text-align:right">${soles(r.total)}</td></tr>
+  </table>
+
+  <div class="pie">¡Gracias por confiar en CFBD!</div>
+  <script>window.onload = () => { window.print(); }<\/script>
+</body>
+</html>`;
+
+    const ventana = window.open("", "_blank", "width=700,height=600");
+    ventana.document.write(html);
+    ventana.document.close();
   }
 
   async function finalizarCompra() {
     if (!items.length || comprando) return;
 
-    // si no hay cupon aplicado, preguntar primero
     if (!resumenCupon.ok) {
       const continuar = await mostrarModalCupon();
       if (!continuar) return;
@@ -283,12 +362,26 @@
       }
 
       const compra = await respuesta.json();
+
+      // guardar datos para el comprobante ANTES de vaciar
+      const resumenComprobante = {
+        items: items.map(i => ({ ...i })),
+        subtotal: calcularSubtotal(),
+        cupon: resumenCupon.ok ? codigoCupon : null,
+        descuento: resumenCupon.descuento,
+        total: redondear(calcularSubtotal() - resumenCupon.descuento),
+        fecha: new Date().toLocaleString("es-PE", { timeZone: "America/Lima" }),
+        numero: compra.id || compra.numero || Math.floor(Math.random() * 90000 + 10000)
+      };
+
       vaciar();
 
       $("cfbd-exito-detalle").textContent =
-        `Unidades: ${compra.unidades} · Total: ${soles(Number(compra.total))}`;
+  `Unidades: ${compra.unidades} · Total: ${soles(resumenComprobante.total)}`;
       $("cfbd-exito").hidden = false;
       $("cfbd-exito-ok").focus();
+
+      $("cfbd-exito-comprobante").onclick = () => imprimirComprobante(resumenComprobante);
 
       document.dispatchEvent(new CustomEvent("carrito:finalizar", { detail: compra }));
     } catch (e) {

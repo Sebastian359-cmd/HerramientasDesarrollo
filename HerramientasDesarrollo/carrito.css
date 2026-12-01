@@ -374,7 +374,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .cfbd-toast,
   .cfbd-fab {
     transition: none;
@@ -391,6 +390,7 @@
   display: none;
 }
 
+/* modal cupon */
 .cfbd-modal-cupon {
   position: fixed;
   inset: 0;
@@ -477,6 +477,7 @@
   color: #60a5fa;
 }
 
+/* modal exito */
 .cfbd-exito {
   position: fixed;
   inset: 0;
@@ -539,14 +540,35 @@
 
 .cfbd-exito-caja button {
   width: 100%;
-  margin-top: 8px;
+  margin-top: 4px;
   padding: 12px;
-  background: #2563eb;
-  color: #fff;
-  border: 0;
   border-radius: 9px;
   font-weight: 700;
   cursor: pointer;
+  font-family: "Inter", sans-serif;
+  font-size: .9rem;
+}
+
+#cfbd-exito-comprobante {
+  background: none;
+  color: #60a5fa;
+  border: 1px solid #2563eb;
+  transition: background .2s, color .2s;
+}
+
+#cfbd-exito-comprobante:hover {
+  background: #2563eb;
+  color: #fff;
+}
+
+#cfbd-exito-ok {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+}
+
+#cfbd-exito-ok:hover {
+  background: #1a4fd8;
 }
 
 @media (max-width: 800px) {
@@ -563,6 +585,7 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* nav */
 .barra-navegacion,
 .barra-navegacion * {
   box-sizing: border-box;
