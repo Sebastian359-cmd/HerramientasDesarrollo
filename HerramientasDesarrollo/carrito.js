@@ -105,9 +105,9 @@
   }
 
   const CUPONES = {
-    "JOJOJO10":  { porcentaje: 0.10, etiqueta: "10%" },
+    "JOJOJO10": { porcentaje: 0.10, etiqueta: "10%" },
     "NAVIDAD15": { porcentaje: 0.15, etiqueta: "15%" },
-    "RENITO5":   { porcentaje: 0.05, etiqueta: "5%"  }
+    "RENITO5": { porcentaje: 0.05, etiqueta: "5%" }
   };
 
   async function evaluarCupon(subtotal) {
@@ -277,8 +277,7 @@
 <body>
   <div class="encabezado">
     <div>
-      <img src="img/LOGO CFBD.png" alt="CFBD" style="height:60px;object-fit:contain;margin-bottom:4px;" />
-      <div class="subtitulo">Comprobante de Compra</div>
+      <img src="img/LOGO CFBD.png" alt="CFBD" style="height:60px;object-fit:contain;margin-bottom:4px;background:#0a0f1e;padding:8px 14px;border-radius:8px;" />      <div class="subtitulo">Comprobante de Compra</div>
     </div>
     <div class="num-fecha">
       <strong>#${String(r.numero).padStart(5, "0")}</strong>
@@ -377,7 +376,7 @@
       vaciar();
 
       $("cfbd-exito-detalle").textContent =
-  `Unidades: ${compra.unidades} · Total: ${soles(resumenComprobante.total)}`;
+        `Unidades: ${compra.unidades} · Total: ${soles(resumenComprobante.total)}`;
       $("cfbd-exito").hidden = false;
       $("cfbd-exito-ok").focus();
 
@@ -406,7 +405,7 @@
     obtenerResumen,
     disponible,
     actualizar: pintar,
-    validarCupon: async function(codigo, subtotal) {
+    validarCupon: async function (codigo, subtotal) {
       const cupon = CUPONES[codigo.toUpperCase()];
       if (!cupon) return { ok: false, descuento: 0, mensaje: "Cupón no válido." };
       const descuento = redondear(subtotal * cupon.porcentaje);
